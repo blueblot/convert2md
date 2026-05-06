@@ -5,11 +5,18 @@ const outputArea = document.getElementById('output');
 const downloadBtn = document.getElementById('downloadBtn');
 const statusDiv = document.getElementById('status');
 
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB limiet
 let currentFileName = 'document';
 
 fileInput.addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (!file) return;
+
+    if (file.size > MAX_FILE_SIZE) {
+        showError('Bestand is te groot. Maximum toegelaten grootte is 50MB.');
+        fileInput.value = '';
+        return;
+    }
 
     currentFileName = file.name.replace(/\.[^/.]+$/, "");
     statusDiv.textContent = 'Bezig met verwerken...';
@@ -75,15 +82,22 @@ function processXlsx(arrayBuffer) {
     workbook.SheetNames.forEach(name => {
         markdown += `### Blad: ${name}\n\n`;
         const sheet = workbook.Sheets[name];
-        const csv = XLSX.utils.sheet_to_csv(sheet);
         
-        const lines = csv.split('\n');
-        lines.forEach((line, index) => {
-            if (!line.trim()) return;
-            const cells = line.split(',');
-            markdown += `| ${cells.join(' | ')} |\n`;
+        // Genereer een 2D array in plaats van CSV om komma-conflicten te vermijden
+        const rows = XLSX.utils.sheet_to_json(sheet, {header: 1, defval: ''});
+        
+        rows.forEach((row, index) => {
+            if (row.length === 0) return;
+            
+            // Escape pipes en verwijder line breaks in cellen voor markdown tabellen
+            const cleanRow = row.map(cell => {
+                let cellStr = String(cell);
+                return cellStr.replace(/\|/g, '\\|').replace(/\r?\n|\r/g, ' ');
+            });
+
+            markdown += `| ${cleanRow.join(' | ')} |\n`;
             if (index === 0) {
-                markdown += `| ${cells.map(() => '---').join(' | ')} |\n`;
+                markdown += `| ${cleanRow.map(() => '---').join(' | ')} |\n`;
             }
         });
         markdown += '\n\n';
@@ -119,7 +133,8 @@ function processHtml(arrayBuffer) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(htmlString, 'text/html');
     
-    const scripts = doc.querySelectorAll('script, style');
+    // Breder spectrum aan niet-zichtbare tags verwijderen
+    const scripts = doc.querySelectorAll('script, style, noscript, iframe, template, svg');
     scripts.forEach(s => s.remove());
 
     displayResult(doc.body.innerText || doc.body.textContent);
@@ -152,5 +167,9 @@ downloadBtn.addEventListener('click', function() {
     a.href = url;
     a.download = currentFileName + '.md';
     a.click();
-    URL.revokeObjectURL(url);
+    
+    // Korte timeout ingebouwd voor trage browsers
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 100);
 });
