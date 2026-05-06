@@ -9,15 +9,17 @@ Een lokale, browser-gebaseerde tool om documenten om te zetten naar schone Markd
 ## Ondersteunde formaten
 * .docx (Word)
 * .pdf (PDF)
-* .xlsx (Excel - genereert Markdown tabellen)
-* .pptx (PowerPoint - extraheert tekst per slide)
+* .xlsx (Excel)
+* .pptx (PowerPoint)
 * .html (Webpagina's)
 
 ## Gebruik
-1. Clone deze repository naar je lokale machine.
-2. Open de map in VS Code.
-3. Start de applicatie via de 'Live Server' extensie. Dit is een vereiste omdat moderne browsers de uitvoering van web workers (zoals gebruikt voor PDF.js) blokkeren via het standaard `file://` protocol.
-4. Selecteer een bestand via de interface en sla het geconverteerde .md bestand op.
+1. Download de bestanden naar een map op je computer.
+2. Dubbelklik op `index.html` om de tool in je webbrowser te openen.
+3. Selecteer een bestand via de interface en sla het geconverteerde .md bestand op.
+
+**Opmerking over PDF-bestanden:**
+Sommige webbrowsers (zoals Google Chrome) hebben zeer strikte veiligheidsregels voor lokale bestanden en blokkeren mogelijk de PDF-conversie als je het bestand gewoon dubbelklikt. Werkt PDF niet? Open de map dan via een lokale webserver (bijvoorbeeld met een extensie zoals 'Live Server' of via een terminal met `python -m http.server`).
 
 ## Afhankelijkheden (via CDN)
 * Mammoth.js (DOCX)
